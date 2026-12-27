@@ -127,10 +127,9 @@ function buildResultHTML(student, result, position, totalStudents, forPrint=true
     ? `<img src="${student.passport}" style="width:76px;height:86px;object-fit:cover;border:2px solid #55A845;border-radius:3px;" />`
     : `<div style="width:76px;height:86px;border:2px dashed #55A845;display:flex;align-items:center;justify-content:center;font-size:11px;color:#aaa;text-align:center;border-radius:3px;line-height:1.4;">Passport<br/>Photo</div>`;
 
-  // Stamp — just the uploaded image, no fake box
-  const stampBoxHTML = settings.stampImage
-    ? `<img src="${settings.stampImage}" style="max-width:${Math.round(220*sizeScale)}px;max-height:${Math.round(80*sizeScale)}px;width:auto;height:auto;object-fit:contain;display:block;" />`
-    : `<div style="width:${Math.round(220*sizeScale)}px;height:${Math.round(80*sizeScale)}px;border:2px dashed #ccc;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#ccc;text-align:center;">Upload<br/>Stamp</div>`;
+  // Signature and stamp for this student's school (see schools.js)
+  const stampBoxHTML = signStampHTML(school, settings, Math.round(220*sizeScale), Math.round(80*sizeScale))
+    || `<div style="width:${Math.round(220*sizeScale)}px;height:${Math.round(80*sizeScale)}px;border:2px dashed #ccc;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#ccc;text-align:center;">Upload<br/>Stamp</div>`;
 
   // Watermark
   const watermarkHTML = school.logo
@@ -340,7 +339,7 @@ function buildResultHTML(student, result, position, totalStudents, forPrint=true
     </tr>
     <tr>
       <td style="border:none;border-right:1px solid #999;border-top:1px solid #eee;width:38%;padding:5px 8px 5px 0;vertical-align:top;">
-        <div style="font-size:10px;font-style:italic;color:#333;font-weight:600;">Principal's Comments</div>
+        <div style="font-size:10px;font-style:italic;color:#333;font-weight:600;">${school.headTitle}'s Comments</div>
       </td>
       <td style="border:none;border-top:1px solid #eee;padding:5px 0 5px 10px;vertical-align:top;font-size:10px;color:#333;line-height:1.5;">
         ${principalComment}

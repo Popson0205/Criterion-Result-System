@@ -12,6 +12,7 @@ const SCHOOLS = {
     key: 'primary',
     name: 'Criterion Amazing Nursery and Primary School',
     short: 'Nursery & Primary',
+    headTitle: 'Headmistress',
     range: 'Creche 1 – Primary 5',
     headerLines: ['CRITERION AMAZING', 'NURSERY AND PRIMARY SCHOOL'],
     commentName: 'Criterion Amazing Nursery and Primary School',
@@ -23,6 +24,7 @@ const SCHOOLS = {
     key: 'college',
     name: 'Criterion Amazing College Osogbo',
     short: 'College Osogbo',
+    headTitle: 'Principal',
     range: 'J.S.S 1 – S.S 3',
     headerLines: ['CRITERION AMAZING COLLEGE, OSOGBO'],
     commentName: 'Criterion Amazing College',
@@ -46,6 +48,19 @@ function currentSchool() { return SCHOOLS[currentSchoolKey()] || null; }
 function visibleClasses() {
   const key = currentSchoolKey();
   return key ? ALL_CLASSES.filter(c => schoolKeyOfClass(c) === key) : ALL_CLASSES.slice();
+}
+
+// The "Signature, Stamp and Date" image for a report card: one picture holding
+// both, uploaded per school under Settings → Branding. Nursery & Primary shows
+// its school logo until one is uploaded, and never the College stamp.
+// Returns '' when the College has no stamp uploaded.
+function signStampHTML(school, settings, maxW, maxH) {
+  const src = school.key === 'primary'
+    ? (settings.primaryStampImage || school.logo)
+    : settings.stampImage;
+  return src
+    ? `<img src="${src}" alt="Signature and stamp" style="max-width:${maxW}px;max-height:${maxH}px;width:auto;height:auto;object-fit:contain;display:block;" />`
+    : '';
 }
 
 // School name as it appears at the top of report cards / receipts / letters.

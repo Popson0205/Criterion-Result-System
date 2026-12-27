@@ -192,9 +192,7 @@ function buildCrecheResultHTML(student, result, position, totalStudents) {
     ? `<img src="${student.passport}" style="width:90px;height:105px;object-fit:cover;border:2.5px solid #00B050;border-radius:3px;" />`
     : `<div style="width:90px;height:105px;border:2.5px dashed #00B050;display:flex;align-items:center;justify-content:center;font-size:11px;color:#aaa;text-align:center;border-radius:3px;line-height:1.6;font-family:'Times New Roman',serif;">Passport<br/>Photo</div>`;
 
-  const stampHTML = settings.stampImage
-    ? `<img src="${settings.stampImage}" style="max-width:220px;max-height:70px;width:auto;height:auto;object-fit:contain;display:block;" />`
-    : '';
+  const stampHTML = signStampHTML(school, settings, 220, 70);
 
   const watermarkHTML = school.logo
     ? `<div style="position:absolute;top:0;left:0;right:0;bottom:0;margin:auto;width:380px;height:380px;transform:rotate(-20deg);opacity:0.02;pointer-events:none;z-index:0;display:flex;align-items:center;justify-content:center;">
@@ -326,7 +324,7 @@ function buildCrecheResultHTML(student, result, position, totalStudents) {
   <table style="border:none;border-top:1px solid #ccc;border-bottom:1px solid #ccc;width:100%;margin-bottom:0;">
     <tr>
       <td style="border:none;border-right:1px solid #999;width:38%;padding:5px 10px 5px 0;vertical-align:top;">
-        <div style="font-size:15px;font-style:italic;color:#333;font-weight:bold;">Principal's Comments</div>
+        <div style="font-size:15px;font-style:italic;color:#333;font-weight:bold;">${school.headTitle}'s Comments</div>
       </td>
       <td style="border:none;padding:5px 0 5px 12px;vertical-align:top;font-size:14px;color:#333;line-height:1.5;">
         ${comment}
