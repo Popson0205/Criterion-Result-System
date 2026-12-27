@@ -1676,11 +1676,8 @@ function renderSettings() {
         </div>
       </div>
 
-      ${renderImageUpload('primaryStampImage', 'Nursery &amp; Primary Stamp', s.primaryStampImage,
-        SCHOOLS.primary.logo, 'Appears on Nursery &amp; Primary result sheets.<br/>The school logo is used until you upload another stamp.')}
-
-      ${renderImageUpload('headmistressSignature', "Headmistress's Signature", s.headmistressSignature,
-        '', 'PNG with transparent background works best.<br/>Appears beside the Nursery &amp; Primary stamp.')}
+      ${renderImageUpload('primaryStampImage', 'Nursery &amp; Primary Stamp &amp; Signature', s.primaryStampImage,
+        SCHOOLS.primary.logo, 'One image with both stamp and signature.<br/>PNG with transparent background works best.<br/>The school logo is used until you upload it.')}
 
       <div class="form-group" style="margin-top:20px;">
         <label>Bursar Signature Image</label>
@@ -1863,7 +1860,7 @@ function renderImageUpload(key, label, value, fallback, hint) {
           <div style="width:90px;height:90px;border:2px dashed #55A845;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f0fdf4;flex-shrink:0;">
             ${src
               ? `<img src="${src}" style="width:100%;height:100%;object-fit:contain;" />`
-              : '<span style="font-size:11px;color:#888;text-align:center;">No signature yet</span>'}
+              : '<span style="font-size:11px;color:#888;text-align:center;">No image yet</span>'}
           </div>
           <div>
             <input id="file-${key}" type="file" accept="image/*" style="display:none;" onchange="uploadSettingImage('${key}', this)" />
@@ -1975,7 +1972,6 @@ async function saveSettings() {
     schoolMotto:   document.getElementById('set-motto')?.value.trim(),
     stampImage:    window._stampData || existing.stampImage || null,
     primaryStampImage:     existing.primaryStampImage || '',
-    headmistressSignature: existing.headmistressSignature || '',
     bursarSignature: window._bursarSigData || existing.bursarSignature || null,
   };
   try {

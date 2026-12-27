@@ -50,21 +50,17 @@ function visibleClasses() {
   return key ? ALL_CLASSES.filter(c => schoolKeyOfClass(c) === key) : ALL_CLASSES.slice();
 }
 
-// The "Signature, Stamp and Date" images for a report card. Each school has its
-// own, uploaded under Settings → Branding. Nursery & Primary shows the
-// Headmistress's signature beside its stamp; until a stamp is uploaded there,
-// the school logo is used as the stamp. The College stamp is never used on it.
+// The "Signature, Stamp and Date" image for a report card: one picture holding
+// both, uploaded per school under Settings → Branding. Nursery & Primary shows
+// its school logo until one is uploaded, and never the College stamp.
 // Returns '' when the College has no stamp uploaded.
 function signStampHTML(school, settings, maxW, maxH) {
-  const img = (src, w, alt) => `<img src="${src}" alt="${alt}" style="max-width:${w}px;max-height:${maxH}px;width:auto;height:auto;object-fit:contain;display:block;" />`;
-  if (school.key !== 'primary') {
-    return settings.stampImage ? img(settings.stampImage, maxW, 'Stamp') : '';
-  }
-  const signature = settings.headmistressSignature
-    ? img(settings.headmistressSignature, Math.round(maxW * 0.6), "Headmistress's signature")
+  const src = school.key === 'primary'
+    ? (settings.primaryStampImage || school.logo)
+    : settings.stampImage;
+  return src
+    ? `<img src="${src}" alt="Signature and stamp" style="max-width:${maxW}px;max-height:${maxH}px;width:auto;height:auto;object-fit:contain;display:block;" />`
     : '';
-  const stamp = img(settings.primaryStampImage || school.logo, maxH, 'School stamp');
-  return `<div style="display:flex;align-items:center;gap:16px;">${signature}${stamp}</div>`;
 }
 
 // School name as it appears at the top of report cards / receipts / letters.

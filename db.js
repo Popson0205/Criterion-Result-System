@@ -112,7 +112,6 @@ async function initSchema() {
       "stampImage"    TEXT DEFAULT '',
       "bursarSignature" TEXT DEFAULT '',
       "primaryStampImage" TEXT DEFAULT '',
-      "headmistressSignature" TEXT DEFAULT '',
       "adminPassword" TEXT DEFAULT 'admin123'
     );
 
@@ -285,10 +284,9 @@ async function initSchema() {
     ALTER TABLE settings ADD COLUMN IF NOT EXISTS "bursarSignature" TEXT DEFAULT '';
   `);
 
-  // Auto-migration: Nursery & Primary's own stamp and Headmistress's signature
+  // Auto-migration: Nursery & Primary's own stamp and signature image
   await pool.query(`
     ALTER TABLE settings ADD COLUMN IF NOT EXISTS "primaryStampImage" TEXT DEFAULT '';
-    ALTER TABLE settings ADD COLUMN IF NOT EXISTS "headmistressSignature" TEXT DEFAULT '';
   `);
 
   // Auto-migration: permanent admission number (e.g. CAN/26/0001, CAC/26/0001).
@@ -1003,10 +1001,9 @@ const Settings = {
     await pool.query(`
       UPDATE settings
       SET session=$1, term=$2, "daysInSchool"=$3, "resumptionDate"=$4, "stampImage"=$5, "adminPassword"=$6, "bursarSignature"=$7,
-          "primaryStampImage"=COALESCE($8, "primaryStampImage"),
-          "headmistressSignature"=COALESCE($9, "headmistressSignature")
+          "primaryStampImage"=COALESCE($8, "primaryStampImage")
       WHERE id=1
-    `, [s.session, s.term, s.daysInSchool || '', s.resumptionDate || '', s.stampImage || '', s.adminPassword || 'admin123', s.bursarSignature || '', s.primaryStampImage ?? null, s.headmistressSignature ?? null]);
+    `, [s.session, s.term, s.daysInSchool || '', s.resumptionDate || '', s.stampImage || '', s.adminPassword || 'admin123', s.bursarSignature || '', s.primaryStampImage ?? null]);
 
     if (s.adminPassword) {
       const hash = bcrypt.hashSync(s.adminPassword, 10);
