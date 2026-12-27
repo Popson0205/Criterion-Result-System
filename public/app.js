@@ -1518,7 +1518,7 @@ function renderEnterResult() {
         <input id="r-teacher" type="text" class="input" value="${existing.teacherComment||''}" placeholder="Auto-generated from average score — or type to override" />
       </div>
       <div class="form-group" style="grid-column:1/-1;">
-        <label>Principal's Comment <span style="font-weight:400;color:var(--text-muted);text-transform:none;">(leave blank for auto-generated)</span></label>
+        <label>${schoolOfClass(student.classId).headTitle}'s Comment <span style="font-weight:400;color:var(--text-muted);text-transform:none;">(leave blank for auto-generated)</span></label>
         <input id="r-principal" type="text" class="input" value="${existing.principalComment||''}" placeholder="Auto-generated from average score — or type to override" />
       </div>
       <div class="form-group">
@@ -1660,7 +1660,7 @@ function renderSettings() {
       <h3 style="margin-bottom:16px;color:#55A845;font-size:14px;border-bottom:2px solid #e8f5e9;padding-bottom:8px;">🖼️ Branding</h3>
 
       <div class="form-group" style="margin-bottom:20px;">
-        <label>Official Stamp Image</label>
+        <label>College Stamp &amp; Signature</label>
         <div style="display:flex;align-items:center;gap:14px;margin-top:6px;">
           <div id="stamp-preview" style="width:90px;height:90px;border:2px dashed #55A845;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f0fdf4;flex-shrink:0;">
             ${s.stampImage
@@ -1671,10 +1671,16 @@ function renderSettings() {
             <input id="stamp-file" type="file" accept="image/*" style="display:none;" onchange="previewStamp(this)" />
             <button class="btn btn-secondary btn-sm" onclick="document.getElementById('stamp-file').click()">Upload Stamp</button>
             ${s.stampImage ? `<button class="btn btn-ghost btn-sm" style="margin-top:6px;display:block;color:#dc2626;" onclick="clearStamp()">Remove</button>` : ''}
-            <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">PNG with transparent background works best.<br/>Appears bottom-right on every result sheet.</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">PNG with transparent background works best.<br/>Appears on College result sheets only.</div>
           </div>
         </div>
       </div>
+
+      ${renderImageUpload('primaryStampImage', 'Nursery &amp; Primary Stamp', s.primaryStampImage,
+        SCHOOLS.primary.logo, 'Appears on Nursery &amp; Primary result sheets.<br/>The school logo is used until you upload another stamp.')}
+
+      ${renderImageUpload('headmistressSignature', "Headmistress's Signature", s.headmistressSignature,
+        '', 'PNG with transparent background works best.<br/>Appears beside the Nursery &amp; Primary stamp.')}
 
       <div class="form-group" style="margin-top:20px;">
         <label>Bursar Signature Image</label>
@@ -1707,7 +1713,7 @@ function renderSettings() {
 
       <div style="margin-top:20px;padding:12px;background:#f0fdf4;border-radius:8px;border-left:3px solid #55A845;">
         <div style="font-size:12px;font-weight:600;color:#1a6e3c;margin-bottom:4px;">💬 Auto-Comments</div>
-        <div style="font-size:12px;color:#2d6a4f;">Teacher and Principal comments are automatically generated based on each student's average score. You can still override them manually when entering results.</div>
+        <div style="font-size:12px;color:#2d6a4f;">Teacher, Headmistress and Principal comments are automatically generated based on each student's average score. You can still override them manually when entering results.</div>
       </div>
     </div>
 
@@ -1846,6 +1852,46 @@ async function backfillPreviousSession() {
   }
 }
 
+// Upload box for a branding image stored in Settings under `key`.
+// `fallback` is shown (and printed) while nothing has been uploaded.
+function renderImageUpload(key, label, value, fallback, hint) {
+  const src = value || fallback;
+  return `
+      <div class="form-group" style="margin-top:20px;">
+        <label>${label}</label>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:6px;">
+          <div style="width:90px;height:90px;border:2px dashed #55A845;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f0fdf4;flex-shrink:0;">
+            ${src
+              ? `<img src="${src}" style="width:100%;height:100%;object-fit:contain;" />`
+              : '<span style="font-size:11px;color:#888;text-align:center;">No signature yet</span>'}
+          </div>
+          <div>
+            <input id="file-${key}" type="file" accept="image/*" style="display:none;" onchange="uploadSettingImage('${key}', this)" />
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('file-${key}').click()">Upload</button>
+            ${value ? `<button class="btn btn-ghost btn-sm" style="margin-top:6px;display:block;color:#dc2626;" onclick="saveSettingImage('${key}', '')">Remove</button>` : ''}
+            <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">${hint}</div>
+          </div>
+        </div>
+      </div>`;
+}
+
+async function saveSettingImage(key, dataUrl) {
+  try {
+    await DB.saveSettings({ ...DB.getSettings(), [key]: dataUrl });
+    render();
+  } catch (e) {
+    alert(e.message || 'Could not save the image.');
+  }
+}
+
+function uploadSettingImage(key, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => saveSettingImage(key, e.target.result);
+  reader.readAsDataURL(file);
+}
+
 function previewStamp(input) {
   const file = input.files[0];
   if (!file) return;
@@ -1928,6 +1974,8 @@ async function saveSettings() {
     principalName: document.getElementById('set-principal')?.value.trim(),
     schoolMotto:   document.getElementById('set-motto')?.value.trim(),
     stampImage:    window._stampData || existing.stampImage || null,
+    primaryStampImage:     existing.primaryStampImage || '',
+    headmistressSignature: existing.headmistressSignature || '',
     bursarSignature: window._bursarSigData || existing.bursarSignature || null,
   };
   try {
@@ -2888,7 +2936,7 @@ function renderCrecheEntryForm(student, existing, entrySession, entryTerm) {
 
   <div class="card" style="margin-bottom:16px;">
     <div class="form-group">
-      <label>Principal's Comment <span style="font-weight:400;color:var(--text-muted);text-transform:none;">(leave blank for auto-generated)</span></label>
+      <label>${schoolOfClass(student.classId).headTitle}'s Comment <span style="font-weight:400;color:var(--text-muted);text-transform:none;">(leave blank for auto-generated)</span></label>
       <input id="r-principal" type="text" class="input" value="${existing.principalComment||''}"
         placeholder="Auto-generated based on ratings — or type to override" />
     </div>
